@@ -1,0 +1,19 @@
+# local configuration and secrets
+.env
+
+# database files
+*.db
+*.db-wal
+*.db-shm
+
+# python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# editors / OS
+.DS_Store
+.idea/
+.vscode/
