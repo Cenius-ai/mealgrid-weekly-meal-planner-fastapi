@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Mealgrid">
+  <rect width="32" height="32" rx="7" fill="#f8fcf5"/>
+  <rect x="4.75" y="4.75" width="22.5" height="22.5" rx="5" fill="none" stroke="#528a54" stroke-width="1.8"/>
+  <path d="M4.75 12.3h22.5M4.75 19.7h22.5M12.3 4.75v22.5M19.7 4.75v22.5"
+        fill="none" stroke="#528a54" stroke-width="1.6" stroke-linecap="round"/>
+  <rect x="12.3" y="12.3" width="7.4" height="7.4" fill="#528a54" opacity="0.22"/>
+</svg>

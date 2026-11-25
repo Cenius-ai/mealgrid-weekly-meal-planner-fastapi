@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-card" aria-labelledby="signup-heading">
+    <p class="eyebrow">Mealgrid Weekly Meal Planner</p>
+    <h1 id="signup-heading">Create your account</h1>
+    <p class="auth-lede">Your plan, pantry and shopping list belong to your own household. Your name shows up in the header.</p>
+
+    <form method="post" action="/signup" class="stack" data-submit-once>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="display_name">Your name</label>
+        <input id="display_name" class="input" type="text" name="display_name" value="{{ display_name }}"
+               autocomplete="name" maxlength="80" required
+               placeholder="e.g. Alex Rivera"
+               {% if errors.display_name %}aria-invalid="true" aria-describedby="display_name-error"{% endif %}
+               {% if not display_name %}autofocus{% endif %}>
+        {% if errors.display_name %}
+        <p class="field-error" id="display_name-error">{{ errors.display_name }}</p>
+        {% else %}
+        <p class="field-hint">Shown in the header so the family knows whose plan this is.</p>
+        {% endif %}
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" name="email" value="{{ email }}"
+               autocomplete="username" inputmode="email" spellcheck="false" maxlength="254" required
+               placeholder="you@example.com"
+               {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}>
+        {% if errors.email %}<p class="field-error" id="email-error">{{ errors.email }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-row">
+          <input id="password" class="input" type="password" name="password"
+                 autocomplete="new-password" minlength="8" required
+                 {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}>
+          <button class="btn btn-outline btn-sm input-addon" type="button"
+                  data-toggle-password="password" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        {% if errors.password %}
+        <p class="field-error" id="password-error">{{ errors.password }}</p>
+        {% else %}
+        <p class="field-hint">At least 8 characters. Stored only as a salted hash.</p>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" data-busy-label="Creating account…">Create account</button>
+    </form>
+
+    <p class="auth-alt">Already have an account? <a href="/login">Sign in</a></p>
+  </section>
+</div>
+{% endblock %}

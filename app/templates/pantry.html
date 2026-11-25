@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="page-head-main">
+    <p class="eyebrow">Pantry</p>
+    <h1>Pantry staples</h1>
+    <p class="lede">Anything listed here is left off every shopping list — salt, oil, flour: the things you never run out of. Matching ignores capitals and extra spaces.</p>
+  </div>
+</section>
+
+<div class="pantry-layout">
+  <section class="panel" aria-labelledby="add-staple-heading">
+    <h2 id="add-staple-heading">Add a staple</h2>
+    <form method="post" action="/pantry" class="stack" data-submit-once>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="field">
+        <label for="staple-name">Staple name</label>
+        <input id="staple-name" class="input" type="text" name="name" value="{{ name_value }}"
+               maxlength="{{ max_length }}" autocomplete="off" placeholder="e.g. Olive oil"
+               {% if errors.name %}aria-invalid="true" aria-describedby="staple-name-error"{% endif %}
+               {% if not staples %}autofocus{% endif %}>
+        {% if errors.name %}
+        <p class="field-error" id="staple-name-error">{{ errors.name }}</p>
+        {% else %}
+        <p class="field-hint">One ingredient name, e.g. “Olive oil”.</p>
+        {% endif %}
+      </div>
+      <button class="btn btn-primary" type="submit" data-busy-label="Adding…">Add staple</button>
+    </form>
+  </section>
+
+  <section class="panel" aria-labelledby="staple-list-heading">
+    <h2 id="staple-list-heading">
+      In the pantry
+      <span class="count-pill">{{ staples|length }}</span>
+    </h2>
+    {% if staples %}
+    <ul class="leader-list pantry-list">
+      {% for staple in staples %}
+      <li class="leader-row">
+        <span class="leader-text">
+          <span class="leader-label">{{ staple.name }}</span>
+          <span class="leader-sub">always at home — never on the list</span>
+        </span>
+        <span class="leader-fill" aria-hidden="true"></span>
+        <form method="post" action="/pantry/{{ staple.id }}/delete" data-submit-once>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-quiet btn-xs remove-button" type="submit"
+                  aria-label="Remove {{ staple.name }} from the pantry">Remove</button>
+        </form>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="panel-footnote">Removing a staple puts it straight back on the shopping list for weeks where a meal needs it.</p>
+    {% else %}
+    <div class="empty-state empty-state-sm">
+      <h3>No staples yet</h3>
+      <p>Add the first one — “Olive oil” for instance — and it stops appearing on every shopping list.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="error-shell">
+  <p class="eyebrow">Mealgrid</p>
+  <h1>{{ heading }}</h1>
+  <p class="lede">{{ message }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ '/' if user else '/login' }}">{{ 'Back to the weekly plan' if user else 'Go to sign in' }}</a>
+    {% if user %}<a class="btn btn-outline" href="/shopping-list?week={{ current_monday }}">Shopping list</a>{% endif %}
+  </div>
+</section>
+{% endblock %}

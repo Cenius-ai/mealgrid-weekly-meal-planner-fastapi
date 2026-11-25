@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title }}{% endblock %}</title>
+  <meta name="description" content="Mealgrid Weekly Meal Planner is a self-hostable weekly meal planner: breakfast, lunch and dinner on one grid, with servings you can rescale and a shopping list that groups itself by aisle.">
+  <meta name="application-name" content="Mealgrid Weekly Meal Planner">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/app.css">
+  <script src="/static/js/app.js" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  {% set nav_week = week.iso if week is defined and week else current_monday %}
+  {% if user %}
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/?week={{ nav_week }}" title="Mealgrid Weekly Meal Planner">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+          <path d="M2.5 9.2h19M2.5 15.4h19M9.3 2.5v19M15.6 2.5v19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        <span class="wordmark-text">Mealgrid</span>
+      </a>
+      <nav class="site-nav" aria-label="Sections">
+        <a href="/dashboard"{% if nav_active == "dashboard" %} aria-current="page"{% endif %}>Dashboard</a>
+        <a href="/?week={{ nav_week }}"{% if nav_active == "plan" %} aria-current="page"{% endif %}>Plan</a>
+        <a href="/shopping-list?week={{ nav_week }}"{% if nav_active == "shopping" %} aria-current="page"{% endif %}>Shopping</a>
+        <a href="/pantry"{% if nav_active == "pantry" %} aria-current="page"{% endif %}>Pantry</a>
+      </nav>
+      <div class="account">
+        <span class="account-name" title="{{ user.email }}">{{ user.display_name }}</span>
+        <form method="post" action="/logout" class="logout-form" data-submit-once>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn btn-quiet btn-sm" type="submit" data-busy-label="Signing out…">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </header>
+  {% else %}
+  <header class="site-header site-header-bare">
+    <div class="header-inner">
+      <a class="wordmark" href="/login" title="Mealgrid Weekly Meal Planner">
+        <svg class="brand-mark" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+          <rect x="2.5" y="2.5" width="19" height="19" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+          <path d="M2.5 9.2h19M2.5 15.4h19M9.3 2.5v19M15.6 2.5v19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        <span class="wordmark-text">Mealgrid</span>
+      </a>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="main" class="{% block main_class %}page{% endblock %}">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p><strong>Mealgrid Weekly Meal Planner</strong> — a self-hosted weekly meal planner. Everything lives in your own SQLite file.</p>
+  </footer>
+</body>
+</html>

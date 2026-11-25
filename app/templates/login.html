@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block body_class %}auth-body{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+
+{% block content %}
+<div class="auth-shell">
+  <section class="auth-card" aria-labelledby="login-heading">
+    <p class="eyebrow">Mealgrid Weekly Meal Planner</p>
+    <h1 id="login-heading">Sign in to Mealgrid</h1>
+    <p class="auth-lede">Plan breakfast, lunch and dinner for the week, rescale servings per meal, and let the shopping list write itself.</p>
+
+    {% if form_error %}
+    <p class="alert alert-error" role="alert">{{ form_error }}</p>
+    {% endif %}
+
+    <form method="post" action="/login" class="stack" data-submit-once>
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" class="input" type="email" name="email" value="{{ email }}"
+               autocomplete="username" inputmode="email" spellcheck="false" maxlength="254" required
+               {% if errors.email %}aria-invalid="true" aria-describedby="email-error"{% endif %}
+               {% if not email %}autofocus{% endif %}>
+        {% if errors.email %}<p class="field-error" id="email-error">{{ errors.email }}</p>{% endif %}
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-row">
+          <input id="password" class="input" type="password" name="password"
+                 autocomplete="current-password" required
+                 {% if errors.password %}aria-invalid="true" aria-describedby="password-error"{% endif %}
+                 {% if email %}autofocus{% endif %}>
+          <button class="btn btn-outline btn-sm input-addon" type="button"
+                  data-toggle-password="password" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        {% if errors.password %}<p class="field-error" id="password-error">{{ errors.password }}</p>{% endif %}
+      </div>
+      <button class="btn btn-primary btn-block" type="submit" data-busy-label="Signing in…">Sign in</button>
+    </form>
+
+    <div class="demo-box">
+      <p class="demo-title">Demo account</p>
+      <p class="demo-hint">Demo: cenius@cenius.ai / cenius</p>
+      <dl class="demo-cred">
+        <div>
+          <dt>Email</dt>
+          <dd><code>cenius@cenius.ai</code></dd>
+        </div>
+        <div>
+          <dt>Password</dt>
+          <dd><code>cenius</code></dd>
+        </div>
+      </dl>
+      <button class="btn btn-outline btn-sm" type="button"
+              data-demo-fill data-demo-email="cenius@cenius.ai" data-demo-password="cenius">
+        Fill demo credentials
+      </button>
+      <p class="demo-note">The seeded household also has <code>demo@mealgrid.local</code> with the same password.</p>
+    </div>
+
+    <p class="auth-alt">New to Mealgrid? <a href="/signup">Create an account</a></p>
+  </section>
+</div>
+{% endblock %}

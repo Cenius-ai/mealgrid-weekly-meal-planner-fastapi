@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="page-head-main">
+    <p class="eyebrow">Dashboard</p>
+    <h1>{{ week.label }}</h1>
+    <p class="meta-line">
+      <span class="num">{{ planned }}</span> of {{ total_slots }} slots planned
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="num">{{ shopping.total_lines }}</span> shopping items
+      {% if week.is_current %}<span class="pill pill-accent">This week</span>{% endif %}
+    </p>
+  </div>
+  <nav class="week-nav" aria-label="Week navigation">
+    <a class="btn btn-outline btn-sm" href="/?week={{ week.previous_iso }}" rel="prev">
+      <span aria-hidden="true">←</span> Previous week
+    </a>
+    <a class="btn btn-outline btn-sm" href="/?week={{ week.next_iso }}" rel="next">
+      Next week <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</section>
+
+<section class="stat-strip" aria-label="This week at a glance">
+  <div class="stat">
+    <p class="stat-label">Planned meals</p>
+    <p class="stat-value"><span>{{ planned }}</span><span class="stat-unit">of {{ total_slots }} slots</span></p>
+    <p class="stat-note">{{ planned_delta }}</p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Servings on the grid</p>
+    <p class="stat-value"><span>{{ servings_total }}</span></p>
+    <p class="stat-note">
+      {% if planned %}average {{ avg_servings }} per planned meal{% else %}nothing planned yet{% endif %}
+    </p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Shopping items</p>
+    <p class="stat-value"><span>{{ shopping.total_lines }}</span><span class="stat-unit">across {{ shopping.aisle_count }} aisles</span></p>
+    <p class="stat-note">
+      {% if shopping.is_empty %}empty until a meal is planned{% else %}scaled to this week's servings{% endif %}
+    </p>
+  </div>
+  <div class="stat">
+    <p class="stat-label">Pantry staples</p>
+    <p class="stat-value"><span>{{ staples|length }}</span><span class="stat-unit">kept at home</span></p>
+    <p class="stat-note">
+      {% if hidden_staples %}{{ hidden_staples|length }} ingredient{{ '' if hidden_staples|length == 1 else 's' }} skipped this week{% else %}nothing skipped yet{% endif %}
+    </p>
+  </div>
+</section>
+
+<div class="dash-columns">
+  <section class="dash-block" aria-labelledby="dash-next-heading">
+    <h2 id="dash-next-heading">Next up <span class="count-pill">{{ up_next|length }}</span></h2>
+    {% if up_next %}
+    <ul class="leader-list">
+      {% for item in up_next %}
+      <li class="leader-row">
+        <span class="leader-text">
+          <span class="leader-label">{{ item.meal_name }}</span>
+          <span class="leader-sub">{{ item.day_label }} · {{ item.slot_label }}</span>
+        </span>
+        <span class="leader-fill" aria-hidden="true"></span>
+        <span class="leader-value">{{ item.servings }} srv</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="panel-footnote"><a href="/?week={{ week.iso }}">Open the full week</a></p>
+    {% else %}
+    <div class="empty-state empty-state-sm">
+      <h3>Nothing planned this week</h3>
+      <p>Pick a few meals on the grid and they will show up here.</p>
+      <a class="btn btn-primary btn-sm" href="/?week={{ week.iso }}">Plan this week</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="dash-block" aria-labelledby="dash-aisle-heading">
+    <h2 id="dash-aisle-heading">Ingredients by aisle <span class="count-pill">{{ shopping.total_lines }}</span></h2>
+    {% if aisle_rows %}
+    <ul class="aisle-bars">
+      {% for row in aisle_rows %}
+      <li class="aisle-bar">
+        <span class="aisle-bar-label">{{ row.aisle }}</span>
+        <meter class="meter" value="{{ row.count }}" min="0" max="{{ max_aisle }}"
+               aria-label="{{ row.count }} ingredient{{ '' if row.count == 1 else 's' }} in {{ row.aisle }}">{{ row.count }}</meter>
+        <span class="aisle-bar-value">{{ row.count }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="panel-footnote"><a href="/shopping-list?week={{ week.iso }}">Open the shopping list</a></p>
+    {% else %}
+    <div class="empty-state empty-state-sm">
+      <h3>No ingredients to buy</h3>
+      <p>Plan a meal this week and the aisle breakdown fills itself in.</p>
+      <a class="btn btn-primary btn-sm" href="/?week={{ week.iso }}">Plan this week</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="dash-block" aria-labelledby="dash-pantry-heading">
+    <h2 id="dash-pantry-heading">Pantry staples <span class="count-pill">{{ staples|length }}</span></h2>
+    {% if staples %}
+    <ul class="leader-list">
+      {% for staple in staples %}
+      <li class="leader-row">
+        <span class="leader-text">
+          <span class="leader-label">{{ staple.name }}</span>
+          <span class="leader-sub">never on the shopping list</span>
+        </span>
+        <span class="leader-fill" aria-hidden="true"></span>
+        {% if loop.index <= 2 %}<span class="leader-value">used</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="panel-footnote"><a href="/pantry">Manage the pantry</a></p>
+    {% else %}
+    <div class="empty-state empty-state-sm">
+      <h3>No staples yet</h3>
+      <p>Add oil, salt or flour once and they stay off every list.</p>
+      <a class="btn btn-primary btn-sm" href="/pantry">Open the pantry</a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="dash-block" aria-labelledby="dash-library-heading">
+    <h2 id="dash-library-heading">Meal library <span class="count-pill">{{ library_count }}</span></h2>
+    <ul class="leader-list">
+      {% for meal in library_preview %}
+      <li class="leader-row">
+        <span class="leader-text">
+          <span class="leader-label">{{ meal.name }}</span>
+          <span class="leader-sub">written for {{ meal.base_servings }} servings</span>
+        </span>
+        <span class="leader-fill" aria-hidden="true"></span>
+        <span class="leader-value">{{ meal.base_servings }} base</span>
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="panel-footnote">
+      {{ library_count }} meals across seven aisles — every one is available in any grid cell.
+    </p>
+  </section>
+</div>
+{% endblock %}

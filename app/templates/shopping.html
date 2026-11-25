@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="page-head-main">
+    <p class="eyebrow">Shopping list</p>
+    <h1>{{ week.label }}</h1>
+    <p class="meta-line">
+      <span class="num">{{ shopping.planned_entries }}</span> planned meals
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="num">{{ shopping.total_lines }}</span> ingredients across
+      <span class="num">{{ shopping.aisle_count }}</span> aisles
+    </p>
+  </div>
+  <nav class="week-nav" aria-label="Week navigation">
+    <a class="btn btn-outline btn-sm" href="/shopping-list?week={{ week.previous_iso }}" rel="prev">
+      <span aria-hidden="true">←</span> Previous week
+    </a>
+    {% if not week.is_current %}
+    <a class="btn btn-quiet btn-sm" href="/shopping-list?week={{ current_monday }}">This week</a>
+    {% endif %}
+    <a class="btn btn-outline btn-sm" href="/shopping-list?week={{ week.next_iso }}" rel="next">
+      Next week <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</section>
+
+{% if invalid_week %}
+<p class="notice" role="status">That week link wasn’t a valid date, so we’ve shown the current week.</p>
+{% endif %}
+
+{% if shopping.hidden_staples %}
+<p class="pantry-note">
+  <span class="pill pill-accent">{{ shopping.hidden_staples|length }} pantry staple{{ '' if shopping.hidden_staples|length == 1 else 's' }} skipped</span>
+  {{ shopping.hidden_staples|join(', ') }} — you already keep these at home.
+  <a href="/pantry">Edit pantry</a>
+</p>
+{% endif %}
+
+{% if shopping.is_empty %}
+<div class="empty-state">
+  <h2>No meals planned for this week</h2>
+  <p>Nothing in the plan means nothing to buy. Add a couple of meals and the list builds itself, aisle by aisle.</p>
+  <a class="btn btn-primary" href="/?week={{ week.iso }}">Plan this week</a>
+</div>
+{% else %}
+<div class="aisle-grid">
+  {% for group in shopping.groups %}
+  <section class="aisle" aria-labelledby="aisle-heading-{{ loop.index }}">
+    <h2 id="aisle-heading-{{ loop.index }}">
+      {{ group.aisle }}
+      <span class="count-pill">{{ group.count }}</span>
+    </h2>
+    <ul class="leader-list">
+      {% for line in group.lines %}
+      <li class="leader-row">
+        <span class="leader-text">
+          <span class="leader-label">{{ line.name }}</span>
+          <span class="leader-sub">{{ line.meals_text }}</span>
+        </span>
+        <span class="leader-fill" aria-hidden="true"></span>
+        <span class="leader-value">{{ line.amount_text }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endfor %}
+</div>
+<p class="grid-footnote">
+  Quantities are scaled to each meal’s servings. Weeks are independent —
+  <a href="/?week={{ week.iso }}">open this week’s plan</a> to change what’s on it.
+</p>
+{% endif %}
+{% endblock %}

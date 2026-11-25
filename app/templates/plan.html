@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div class="page-head-main">
+    <p class="eyebrow">Weekly plan</p>
+    <h1>{{ week.label }}</h1>
+    <p class="meta-line">
+      <span class="num">{{ planned_count }}</span> of 21 slots planned
+      <span class="sep" aria-hidden="true">·</span>
+      <span class="num">{{ servings_total }}</span> servings on the grid
+      {% if week.is_current %}<span class="pill pill-accent">This week</span>{% endif %}
+    </p>
+  </div>
+  <nav class="week-nav" aria-label="Week navigation">
+    <a class="btn btn-outline btn-sm" href="/?week={{ week.previous_iso }}" rel="prev">
+      <span aria-hidden="true">←</span> Previous week
+    </a>
+    {% if not week.is_current %}
+    <a class="btn btn-quiet btn-sm" href="/?week={{ current_monday }}">This week</a>
+    {% endif %}
+    <a class="btn btn-outline btn-sm" href="/?week={{ week.next_iso }}" rel="next">
+      Next week <span aria-hidden="true">→</span>
+    </a>
+  </nav>
+</section>
+
+{% if invalid_week %}
+<p class="notice" role="status">That week link wasn’t a valid date, so we’ve shown the current week.</p>
+{% endif %}
+{% if notice %}
+<p class="alert alert-error" role="alert">{{ notice }}</p>
+{% endif %}
+
+<div class="grid-toolbar">
+  <p class="toolbar-hint">Pick a meal in any empty cell, adjust the servings, then press Add.</p>
+  <a class="btn btn-secondary btn-sm" href="/shopping-list?week={{ week.iso }}">Shopping list for this week</a>
+</div>
+
+{% if planned_count == 0 %}
+<p class="empty-banner">Nothing planned yet — add your first meal in any cell below.</p>
+{% endif %}
+
+<div class="grid-scroll">
+<table class="week-grid">
+  <thead>
+    <tr>
+      <th scope="col" class="corner"><span class="visually-hidden">Meal slot</span></th>
+      {% for day in week.days %}
+      <th scope="col" class="day-head{% if day.is_today %} is-today{% endif %}">
+        <span class="day-name">{{ day.short_weekday }}</span>
+        <span class="day-date">{{ day.day_number }} {{ day.month_short }}</span>
+      </th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for slot in slots %}
+    <tr>
+      <th scope="row" class="slot-head">{{ slot|capitalize }}</th>
+      {% for day in week.days %}
+      {% set cell = cells.get((day.day, slot)) %}
+      <td class="cell{% if cell and cell.is_filled %} is-filled{% endif %}{% if day.is_today %} is-today{% endif %}"
+          data-day="{{ day.short_weekday }} {{ day.day_number }}">
+        {% if cell and cell.is_filled %}
+        <div class="cell-meal">
+          <p class="meal-name">{{ cell.meal.name }}</p>
+          <p class="meal-scale">
+            <span class="num">{{ cell.entry.servings }}</span>&nbsp;servings
+            <span class="ratio">{{ cell.ratio_text }}</span>
+          </p>
+          <form class="servings-form" method="post" action="/plan/{{ cell.entry.id }}/servings" data-submit-once>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="visually-hidden" for="servings-{{ cell.entry.id }}">Servings for {{ cell.meal.name }} on {{ day.full_label }} {{ slot }}</label>
+            <input id="servings-{{ cell.entry.id }}" class="input input-num" type="number" name="servings"
+                   value="{{ cell.entry.servings }}" min="{{ min_servings }}" max="{{ max_servings }}"
+                   inputmode="numeric" step="1" required>
+            <button class="btn btn-quiet btn-xs" type="submit" data-busy-label="Saving…">Save</button>
+          </form>
+          <form class="remove-form" method="post" action="/plan/{{ cell.entry.id }}/delete" data-submit-once>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <button class="btn btn-quiet btn-xs remove-button" type="submit"
+                    aria-label="Remove {{ cell.meal.name }} from {{ day.full_label }} {{ slot }}">Remove</button>
+          </form>
+        </div>
+        {% else %}
+        <form class="cell-add" method="post" action="/plan" data-submit-once>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <input type="hidden" name="plan_date" value="{{ day.iso }}">
+          <input type="hidden" name="slot" value="{{ slot }}">
+          <label class="visually-hidden" for="meal-{{ day.iso }}-{{ slot }}">Meal for {{ day.full_label }} {{ slot }}</label>
+          <select id="meal-{{ day.iso }}-{{ slot }}" name="meal_id" class="input input-select" required
+                  data-servings-target="servings-{{ day.iso }}-{{ slot }}">
+            <option value="">Add a meal…</option>
+            {% for meal in meals %}
+            <option value="{{ meal.id }}" data-servings="{{ meal.base_servings }}">{{ meal.name }}</option>
+            {% endfor %}
+          </select>
+          <div class="cell-add-row">
+            <label class="visually-hidden" for="servings-{{ day.iso }}-{{ slot }}">Servings</label>
+            <input id="servings-{{ day.iso }}-{{ slot }}" class="input input-num" type="number" name="servings"
+                   value="4" min="{{ min_servings }}" max="{{ max_servings }}" inputmode="numeric" step="1">
+            <button class="btn btn-primary btn-xs" type="submit" data-busy-label="Adding…">Add</button>
+          </div>
+        </form>
+        {% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<p class="grid-footnote">
+  Servings are per planned meal: a 4-serving recipe planned for 6 scales every ingredient by 1½ on the
+  <a href="/shopping-list?week={{ week.iso }}">shopping list</a>.
+</p>
+{% endblock %}
